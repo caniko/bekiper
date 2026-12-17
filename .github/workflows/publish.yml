@@ -1,0 +1,84 @@
+# Publishes the wheel attached to an immutable GitHub release to PyPI through
+# trusted publishing. Locally, release/methods/build-wheel.sh builds and
+# qualifies the wheel against a clean export tree and only then writes
+# SHA256SUMS and QUALIFICATION (the export Git tree SHA plus the wheel
+# checksum). Signing the release tag from QUALIFICATION attests that pairing;
+# this job verifies the triggering immutable release, its assets, the verified
+# annotated tag and its commit tree SHA before uploading to PyPI.
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  pypi:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/bekiper-methods/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download and verify the release wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          # Verify the triggering release itself is immutable, published, and
+          # tagged as a release version (vX.Y.Z).
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID")
+          test "$(jq -r .immutable <<<"$release")" = true
+          test "$(jq -r .draft <<<"$release")" = false
+          test "$(jq -r .prerelease <<<"$release")" = false
+          test "$(jq -r .tag_name <<<"$release")" = "$TAG"
+
+          wheel="bekiper_methods-${TAG#v}-cp312-abi3-manylinux_2_28_x86_64.whl"
+          # Require exactly one .whl asset matching the tag, plus SHA256SUMS,
+          # downloaded by asset ID from the triggering immutable release.
+          whl_count=$(jq '[.assets[] | select(.name | endswith(".whl"))] | length' <<<"$release")
+          test "$whl_count" -eq 1
+          wheel_id=$(jq -er --arg n "$wheel" \
+            '[.assets[] | select(.name == $n)] | if length == 1 then .[0].id else error("expected 1 wheel") end' \
+            <<<"$release")
+          sums_id=$(jq -er \
+            '[.assets[] | select(.name == "SHA256SUMS")] | if length == 1 then .[0].id else error("expected 1 SHA256SUMS") end' \
+            <<<"$release")
+
+          mkdir -p dist
+          gh api -H 'Accept: application/octet-stream' \
+            "repos/$GITHUB_REPOSITORY/releases/assets/$wheel_id" > "dist/$wheel"
+          gh api -H 'Accept: application/octet-stream' \
+            "repos/$GITHUB_REPOSITORY/releases/assets/$sums_id" > dist/SHA256SUMS
+
+          cd dist
+          sha256sum -- "$wheel" | cmp - SHA256SUMS
+
+          # The immutable release's signed annotated tag must be verified by
+          # GitHub, point to the triggering commit, and carry the gate's
+          # QUALIFICATION lines (the tagged commit's tree SHA and SHA256SUMS).
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")
+          test "$(jq -r .object.type <<<"$ref")" = tag
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$(jq -r .object.sha <<<"$ref")")
+          test "$(jq -r .verification.verified <<<"$tag")" = true
+          test "$(jq -r .tag <<<"$tag")" = "$TAG"
+          test "$(jq -r .object.type <<<"$tag")" = commit
+          commit_sha=$(jq -r .object.sha <<<"$tag")
+          test "$commit_sha" = "$GITHUB_SHA"
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$commit_sha")
+          tree=$(jq -r .tree.sha <<<"$commit")
+          [[ "$tree" =~ ^[0-9a-f]{40}$ ]]
+
+          msg=$(jq -r .message <<<"$tag")
+          test "$(grep -cE '^tree ' <<<"$msg")" -eq 1
+          grep -qxF -- "tree $tree" <<<"$msg"
+          test "$(grep -cE '^[0-9a-f]{64}  ' <<<"$msg")" -eq 1
+          grep -qxF -- "$(cat SHA256SUMS)" <<<"$msg"
+          rm SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

@@ -1,0 +1,27 @@
+{
+  "title": "bekiper-methods",
+  "description": "Reproduces per-trial open-field, novel object recognition and Y-maze measurements from markerless pose estimates and resolved analysis recipes.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Tartanoglu, Can H.",
+      "orcid": "0000-0001-5167-0678"
+    }
+  ],
+  "license": "EUPL-1.2",
+  "keywords": [
+    "behavioural neuroscience",
+    "pose estimation",
+    "novel object recognition",
+    "Y-maze",
+    "open field"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.23857526",
+      "scheme": "doi",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    }
+  ]
+}

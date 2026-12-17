@@ -1,0 +1,45 @@
+[package]
+name = "bekiper-pose"
+description = "Read and prepare markerless pose estimates from DLC, SLEAP and Lightning Pose"
+version.workspace = true
+edition.workspace = true
+license = "EUPL-1.2"
+authors.workspace = true
+autotests = false
+
+[features]
+default = []
+hdf5 = ["dep:hdf5-metno"]
+
+[dependencies]
+bekiper-core.workspace = true
+bekiper-math.workspace = true
+bekiper-perimeter.workspace = true
+hdf5-metno = { workspace = true, optional = true }
+polars.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+toml.workspace = true
+
+[[test]]
+name = "test_cache"
+
+[[test]]
+name = "test_integration"
+
+[[test]]
+name = "test_io"
+
+[[test]]
+name = "test_pipeline"
+
+[[test]]
+name = "test_pose"
+
+[[test]]
+name = "test_steps"

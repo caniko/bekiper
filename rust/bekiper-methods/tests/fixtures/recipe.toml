@@ -1,0 +1,102 @@
+format_version = 1
+code_revision = "0000000000000000000000000000000000000000"
+code_dirty = { some = false }
+crop_offset = "none"
+source_clock = "none"
+meters_per_pixel = 0.001
+meters_per_pixel_y = 0.002
+source_height = "none"
+ymaze_policy_was_explicit = false
+
+[[pixel_perimeters]]
+shape = "rectangle"
+label = "arena"
+center_x = 200.0
+center_y = 100.0
+width = 400.0
+height = 200.0
+
+[input_sha256]
+pose = "0000000000000000000000000000000000000000000000000000000000000000"
+other = {}
+
+[scoring_timing]
+cached = "none"
+manual_fps = { some = 10.0 }
+
+[preparation]
+labels = ["nose", "center_ear", "mouse_center", "tail_base"]
+midpoint_groups = []
+crop_fps = 10.0
+crop_start_seconds = 0.0
+crop_end_seconds = 0.0
+target_trial_length_seconds = 0.0
+likelihood_threshold = 0.5
+likelihood_trim = false
+pixel_arena = { some = { type = "Rectangle", center_x = 200.0, center_y = 100.0, width = 400.0, height = 200.0, polygon = { vertices = [
+  [
+    0.0,
+    0.0,
+  ],
+  [
+    400.0,
+    0.0,
+  ],
+  [
+    400.0,
+    200.0,
+  ],
+  [
+    0.0,
+    200.0,
+  ],
+] } } }
+skeleton = "none"
+redetect = false
+max_velocity = inf
+high_velocity_iterations = 0
+displacement_sigma_threshold = nan
+use_kalman = false
+smoothing_window = 1
+kalman_process_noise = 1.0
+kalman_measurement_noise = 1.0
+kalman_min_likelihood = 0.5
+kalman_max_gap_frames = 0
+meters_per_pixel = 0.001
+meters_per_pixel_y = { some = 0.002 }
+invert_y_source_height = "none"
+snout_direction = "none"
+ear_directions = false
+
+[scoring]
+task_type = "open_field"
+object_protocol = "none"
+trial_start_perimeter = "none"
+
+[scoring.overrides.some]
+exploration = { __absent = true }
+ymaze = { __absent = true }
+rearing = { max_speed = 0.01, max_body_length_ratio = 0.7, max_body_length = 0.05, forepaw_proximity = 0.03 }
+grooming = { max_speed = 0.005, max_body_length = 0.08, min_body_length = 0.04, forepaw_proximity = 0.02 }
+nort_posture = { __absent = true }
+oft_bouts = { rearing_min_bout_seconds = 0.5, grooming_min_bout_seconds = 1.0, freezing_min_bout_seconds = 1.0, duration_comparison = "at_least", max_gap_seconds = 0.0, gap_density_threshold = 0.0 }
+
+[[scoring.perimeters]]
+shape = "rectangle"
+label = "arena"
+center_x = 0.2
+center_y = 0.2
+width = 0.4
+height = 0.4
+
+[scoring.params]
+fps = 10.0
+freezing_window_seconds = 1.0
+freezing_displacement_threshold = 0.01
+min_dwell_seconds = 0.0
+oft_window_seconds = 0.0
+peripheral_band_fraction = 0.2
+centroid_coords = { x = "mouse_center_x", y = "mouse_center_y" }
+nose_coords = { x = "nose_x", y = "nose_y" }
+head_coords = { x = "center_ear_x", y = "center_ear_y" }
+tail_coords = { x = "tail_base_x", y = "tail_base_y" }

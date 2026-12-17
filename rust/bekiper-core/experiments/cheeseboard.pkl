@@ -1,0 +1,100 @@
+amends "Experiment.pkl"
+
+// Cheeseboard reward search: the path from the start area to the baited well.
+// Endpoints follow the aggregate workbook's animal overview columns.
+descriptor {
+  id = "cheeseboard"
+  key = "cheeseboard"
+  task_type = "cheeseboard"
+  aliases = new Listing { "reward_tracing" }
+  display_name = "Cheeseboard reward search"
+  short_name = "Cheeseboard"
+  archetype = "goal_search"
+  order = 40
+  sections = new Listing {
+    new Section {
+      id = "cheeseboard"
+      title = "Cheeseboard"
+      order = 20
+    }
+  }
+  steps = new Listing {
+    new Step {
+      id = "search"
+      label = "Reward search"
+      section = "cheeseboard"
+      order = 50
+    }
+  }
+  objects = new Objects {
+    roles = new Listing { "reward"; "start" }
+  }
+  endpoints = new Listing {
+    new Endpoint {
+      name = "seconds_to_find_reward"
+      label = "latency to reward (s)"
+      criteria = true
+      article_tier = 1
+      review_tier = 1
+    }
+    new Endpoint {
+      name = "reward_entries"
+      label = "reward entries"
+      criteria = true
+    }
+    new Endpoint {
+      name = "search_path_distance_meters"
+      label = "search path to reward (m)"
+      criteria = true
+      article_tier = 1
+      review_tier = 1
+    }
+    new Endpoint {
+      name = "search_tortuosity"
+      label = "search path tortuosity"
+    }
+    new Endpoint {
+      name = "total_distance_meters"
+      label = "total distance (m)"
+    }
+    new Endpoint {
+      name = "total_duration_seconds"
+      label = "session duration (s)"
+    }
+  }
+  blocks = new Listing {
+    new BlockRule {
+      id = "context_card"
+    }
+    new BlockRule {
+      id = "protocol_timeline"
+    }
+    new BlockRule {
+      id = "endpoint_table"
+      requires = new Listing { "metrics" }
+    }
+    new BlockRule {
+      id = "figure_gallery"
+    }
+    new BlockRule {
+      id = "animal_step_grid"
+    }
+    new BlockRule {
+      id = "video_embed"
+      requires = new Listing { "video" }
+    }
+    new BlockRule {
+      id = "object_role_legend"
+      requires = new Listing { "objects" }
+    }
+    new BlockRule {
+      id = "qc_flags"
+      requires = new Listing { "metrics" }
+    }
+  }
+}
+
+analysis = new Analysis {
+  task_type = "cheeseboard"
+  task_params = new Dynamic {}
+}

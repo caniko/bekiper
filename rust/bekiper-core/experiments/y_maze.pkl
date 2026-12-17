@@ -1,0 +1,144 @@
+amends "Experiment.pkl"
+
+// Y-maze spontaneous alternation (also radial arm mazes). Each recording is
+// scored under several arm-entry threshold contexts (the `__<variant>` suffix of
+// the analysis ID, or of `analysis_role`); the principal one carries the step.
+descriptor {
+  id = "y_maze"
+  key = "ymaze"
+  task_type = "y_maze"
+  aliases = new Listing { "ymaze"; "radial_arm" }
+  display_name = "Y-maze spontaneous alternation"
+  short_name = "Y-maze"
+  archetype = "choice_sequence"
+  order = 30
+  figures = new Listing { "ymaze_threshold_concordance" }
+  sections = new Listing {
+    new Section {
+      id = "ymaze"
+      title = "Y-maze"
+      order = 10
+    }
+  }
+  steps = new Listing {
+    new Step {
+      id = "ymaze"
+      label = "Y-maze"
+      section = "ymaze"
+      order = 40
+    }
+  }
+  // Label, rank and comparison each come from the first matching rule that sets
+  // them. `{n}` matches digits, a trailing `*` any suffix. Unmatched variants keep
+  // their name with rank 1; contexts sort by (rank, name with `{n}` zero-padded).
+  contexts = new Contexts {
+    principal = new Listing { "arm45"; "proximal45" }
+    principal_cohort = "arm45"
+    rules = new Listing {
+      new ContextRule {
+        pattern = "compare_0pct_dwell0s"
+        label = "0% (no dwell)"
+        rank = 0
+        comparison = true
+      }
+      new ContextRule {
+        pattern = "compare_*"
+        rank = 0
+        comparison = true
+      }
+      new ContextRule {
+        pattern = "arm0_dwell1s"
+        label = "0% (1 s dwell)"
+        rank = 0
+      }
+      new ContextRule {
+        pattern = "arm0*"
+        rank = 0
+      }
+      new ContextRule {
+        pattern = "arm{n}"
+        label = "{n}%"
+      }
+      new ContextRule {
+        pattern = "proximal{n}"
+        label = "{n}%"
+      }
+    }
+  }
+  features = new Features {
+    panels = new Listing { "ymaze_arm_sections"; "arm_sequence" }
+    previews = new Listing {
+      new Preview {
+        kind = "ymaze_arm_sections"
+        title = "Arm sections and cross-lines"
+      }
+    }
+  }
+  post_analysis = new PostAnalysis {
+    assay = "ymaze"
+  }
+  endpoints = new Listing {
+    new Endpoint {
+      name = "spontaneous_alternation_pct"
+      label = "SA%"
+      family = "score"
+      model = "gaussian_ols"
+      criteria = true
+      article_tier = 1
+      review_tier = 1
+      figures = new Listing { "pre_post_trajectories" }
+      detail = "analysis.spontaneous_alternation_pct"
+    }
+    new Endpoint {
+      name = "spontaneous_alternation_pct_standard"
+      family = "score"
+      criteria = true
+    }
+    new Endpoint {
+      name = "neutral_triads_pct"
+      family = "score"
+      criteria = true
+    }
+  }
+  blocks = new Listing {
+    new BlockRule {
+      id = "context_card"
+    }
+    new BlockRule {
+      id = "protocol_timeline"
+    }
+    new BlockRule {
+      id = "endpoint_table"
+      requires = new Listing { "metrics" }
+    }
+    new BlockRule {
+      id = "threshold_comparison"
+      requires = new Listing { "contexts" }
+    }
+    new BlockRule {
+      id = "figure_gallery"
+    }
+    new BlockRule {
+      id = "animal_step_grid"
+    }
+    new BlockRule {
+      id = "video_embed"
+      requires = new Listing { "video" }
+    }
+    new BlockRule {
+      id = "qc_flags"
+      requires = new Listing { "metrics" }
+    }
+  }
+  prose = new Prose {
+    threshold = "arm-entry threshold"
+    contexts_note = "One figure per arm-entry threshold context (25/45/65 %). The 0 % comparison (no dwell) appears in each context for reference."
+    assay_page = "Y-maze shows each arm-entry threshold context (25/45/65 %)"
+    composite = "Y-maze composites carry all four scoring variants (0 % comparison, 25/45/65 %) of the same recording; rows that are identical across variants are drawn once."
+  }
+}
+
+analysis = new Analysis {
+  task_type = "y_maze"
+  task_params = new Dynamic {}
+}

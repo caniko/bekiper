@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = ["rust/*"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "EUPL-1.2"
+authors = ["Can H. Tartanoglu <canhtart@gmail.com>"]
+
+[workspace.dependencies]
+bekiper-core = { path = "rust/bekiper-core" }
+bekiper-design = { path = "rust/bekiper-design" }
+bekiper-math = { path = "rust/bekiper-math" }
+bekiper-perimeter = { path = "rust/bekiper-perimeter" }
+bekiper-pose = { path = "rust/bekiper-pose", default-features = false }
+bekiper-feature = { path = "rust/bekiper-feature" }
+bekiper-behaviour = { path = "rust/bekiper-behaviour" }
+bekiper-methods = { path = "rust/bekiper-methods", default-features = false }
+
+polars = { version = "0.53", features = [
+  "lazy",
+  "csv",
+  "parquet",
+  "ipc",
+  "dtype-struct",
+  "is_in",
+  "new_streaming",
+  "round_series",
+  "abs",
+  "concat_str",
+  "rolling_window",
+  "interpolate",
+  "trigonometry",
+  "rle",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = { version = "0.9", features = ["preserve_order"] }
+clap = { version = "4", features = ["derive", "env"] }
+pklr = { version = "=5.2.3", default-features = false, features = [
+  "eval-core",
+] }
+sha2 = "0.10"
+thiserror = "2"
+rayon = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+hdf5-metno = "0.10"
+pyo3 = { version = "0.29", features = ["extension-module", "abi3-py312"] }
+
+[profile.dev]
+opt-level = 0
+debug = 1
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.dev.build-override]
+opt-level = 0
+debug = 0
+
+[profile.release]
+codegen-units = 1
+lto = "thin"

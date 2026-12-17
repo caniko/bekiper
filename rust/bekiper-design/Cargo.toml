@@ -1,0 +1,11 @@
+[package]
+name = "bekiper-design"
+description = "Bounded native Pkl evaluation for Bekiper experiment definitions"
+version.workspace = true
+edition.workspace = true
+license = "EUPL-1.2"
+authors.workspace = true
+
+[dependencies]
+pklr.workspace = true
+serde_json.workspace = true

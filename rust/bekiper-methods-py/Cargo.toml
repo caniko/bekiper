@@ -1,0 +1,27 @@
+[package]
+name = "bekiper-methods-py"
+description = "Python bindings for bekiper pose preparation and behavioural scoring"
+version.workspace = true
+edition.workspace = true
+license = "EUPL-1.2"
+authors.workspace = true
+publish = false
+
+[lib]
+name = "_bekiper_methods"
+crate-type = ["cdylib"]
+# CPython provides the extension's Python symbols; exercise it from pytest.
+test = false
+doctest = false
+
+[features]
+static-hdf5 = ["dep:hdf5-metno", "hdf5-metno/static"]
+
+[dependencies]
+bekiper-core.workspace = true
+bekiper-methods = { workspace = true, features = ["hdf5"] }
+hdf5-metno = { workspace = true, optional = true }
+numpy = "0.29"
+polars.workspace = true
+pyo3.workspace = true
+toml.workspace = true

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "bekiper-methods"
+dynamic = ["version"]
+description = "Pose preparation and behavioural scoring from recorded recipes"
+license = "EUPL-1.2"
+license-files = [
+  "LICENSE",
+  "LICENSE-HDF5",
+  "LICENSE-HDF5-LBNL",
+  "THIRD-PARTY-NOTICES",
+]
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26"]
+
+[project.urls]
+Source = "https://github.com/caniko/bekiper"
+
+[tool.maturin]
+module-name = "bekiper_methods._bekiper_methods"
+python-source = "python"
+features = ["static-hdf5"]
+manifest-path = "Cargo.toml"

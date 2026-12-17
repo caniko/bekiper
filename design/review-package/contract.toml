@@ -1,0 +1,137 @@
+# Reviewer-package design contract.
+#
+# The single list of presentation blocks shared by the Rust HTML renderer
+# (`rust/bekiper-cli/src/commands/review/`) and the OpenPencil design system
+# (`review-package.fig`, page `DS · Blocks`). Each block is one HTML block
+# (`class="blk-<id>"`, variant classes `blk-<id>--<axis>-<value>`) and one
+# OpenPencil ComponentSet named `<Name>` whose variants are named
+# `axis=value, ...` over exactly the axes listed here.
+#
+# `design_contract_matches_blocks` (review tests) fails when the block render
+# registry, this file, or `component-map.toml` exported from the design drift.
+
+version = 1
+
+# Variant axes. A block lists the subset of axes it varies over; an axis absent
+# from a block means the block looks the same for every value of it.
+[axes]
+archetype = [
+  "object_exploration",
+  "zone_occupancy",
+  "choice_sequence",
+  "goal_search",
+  "generic",
+]
+state = ["ok", "warn", "missing"]
+viewport = ["desktop", "mobile"]
+
+# themekit semantic colour tokens the pages use (`var(--<token>)` in CSS,
+# variables in the OpenPencil collection `themekit` with modes dark and light).
+[tokens]
+collection = "themekit"
+modes = ["dark", "light"]
+colors = [
+  "background",
+  "surface",
+  "surface_alt",
+  "border",
+  "ink",
+  "muted",
+  "link",
+  "accent",
+  "highlight",
+  "positive",
+  "negative",
+  "on_status",
+  "true_mask",
+  "false_mask",
+  "unavailable",
+]
+
+# Property kinds follow OpenPencil component properties:
+# TEXT (string content), VISIBLE (optional part), INSTANCE_SWAP (figure/video slot).
+
+[[blocks]]
+id = "header"
+name = "Header"
+axes = ["viewport"]
+properties = { title = "TEXT" }
+
+[[blocks]]
+id = "nav"
+name = "Nav"
+axes = ["viewport"]
+properties = { current = "TEXT", group_label = "VISIBLE" }
+
+[[blocks]]
+id = "context_card"
+name = "ContextCard"
+axes = ["archetype", "state"]
+properties = { title = "TEXT", summary = "TEXT", counts = "TEXT" }
+
+[[blocks]]
+id = "endpoint_table"
+name = "EndpointTable"
+axes = ["state", "viewport"]
+properties = { caption = "TEXT", family_header = "VISIBLE" }
+
+[[blocks]]
+id = "parameter_table"
+name = "ParameterTable"
+axes = ["state", "viewport"]
+properties = { context = "TEXT", varies = "VISIBLE" }
+
+[[blocks]]
+id = "figure_gallery"
+name = "FigureGallery"
+axes = ["archetype", "viewport"]
+properties = { caption = "TEXT", figure = "INSTANCE_SWAP" }
+
+[[blocks]]
+id = "protocol_timeline"
+name = "ProtocolTimeline"
+axes = ["archetype", "viewport"]
+properties = { steps = "TEXT", timepoint = "TEXT" }
+
+[[blocks]]
+id = "animal_step_grid"
+name = "AnimalStepGrid"
+axes = ["archetype", "state", "viewport"]
+properties = { step = "TEXT", recording = "TEXT", figure = "INSTANCE_SWAP" }
+
+[[blocks]]
+id = "video_embed"
+name = "VideoEmbed"
+axes = ["archetype", "state", "viewport"]
+properties = { caption = "TEXT", poster = "INSTANCE_SWAP" }
+
+[[blocks]]
+id = "object_role_legend"
+name = "ObjectRoleLegend"
+axes = ["archetype"]
+archetypes = ["object_exploration", "goal_search"]
+properties = { roles = "TEXT" }
+
+[[blocks]]
+id = "threshold_comparison"
+name = "ThresholdComparison"
+axes = ["state", "viewport"]
+properties = { contexts = "TEXT", principal = "TEXT" }
+
+[[blocks]]
+id = "qc_flags"
+name = "QcFlags"
+axes = ["state", "viewport"]
+properties = { flags = "TEXT" }
+
+[[blocks]]
+id = "callout"
+name = "Callout"
+axes = ["state", "viewport"]
+properties = { kind = "TEXT", body = "TEXT" }
+
+[[blocks]]
+id = "decision_log"
+name = "DecisionLog"
+axes = ["viewport"]
+properties = { entries = "TEXT" }

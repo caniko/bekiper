@@ -1,0 +1,51 @@
+amends "Experiment.pkl"
+
+// Fallback for task types without a descriptor. Resolution titles it with the
+// recorded task type, so an unknown experiment is never silently "other".
+descriptor {
+  id = "generic"
+  key = "generic"
+  task_type = ""
+  display_name = "Other experiment"
+  short_name = "Other"
+  archetype = "generic"
+  order = 1000
+  sections = new Listing {
+    new Section {
+      id = "other"
+      title = "Other recordings"
+      order = 1000
+    }
+  }
+  steps = new Listing {
+    new Step {
+      id = "recording"
+      label = "Recording"
+      section = "other"
+      order = 1000
+    }
+  }
+  blocks = new Listing {
+    new BlockRule {
+      id = "context_card"
+    }
+    new BlockRule {
+      id = "endpoint_table"
+      requires = new Listing { "metrics" }
+    }
+    new BlockRule {
+      id = "figure_gallery"
+    }
+    new BlockRule {
+      id = "animal_step_grid"
+    }
+    new BlockRule {
+      id = "video_embed"
+      requires = new Listing { "video" }
+    }
+    new BlockRule {
+      id = "qc_flags"
+      requires = new Listing { "metrics" }
+    }
+  }
+}

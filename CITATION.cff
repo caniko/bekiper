@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use bekiper-methods, please cite the software version and source revision used."
+type: software
+title: bekiper-methods
+abstract: >-
+  Reproduces per-trial open-field, novel object recognition and Y-maze
+  measurements from markerless pose estimates and resolved analysis recipes.
+authors:
+  - family-names: Tartanoglu
+    given-names: Can H.
+    email: canhtart@gmail.com
+    orcid: "https://orcid.org/0000-0001-5167-0678"
+version: 0.2.0
+license: EUPL-1.2
+repository-code: "https://github.com/caniko/bekiper"
+references:
+  - type: software
+    title: bekiper
+    authors:
+      - family-names: Tartanoglu
+        given-names: Can H.
+        email: canhtart@gmail.com
+        orcid: "https://orcid.org/0000-0001-5167-0678"
+    doi: 10.5281/zenodo.23857526

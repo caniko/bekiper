@@ -1,0 +1,280 @@
+amends "Experiment.pkl"
+
+// Novel object recognition (NORT: T1 training, T2 test) and objects in updating
+// locations (OUL: training, update, test). Steps match in file order: OUL by its
+// recipe first, then NORT by the recorded phase, else the session stage.
+descriptor {
+  id = "object_recognition"
+  key = "nort"
+  task_type = "object_recognition"
+  aliases = new Listing {
+    "novel_object_recognition"
+    "objects_in_updating_locations"
+    "nort"
+    "oul"
+  }
+  display_name = "Novel object recognition"
+  short_name = "NORT"
+  archetype = "object_exploration"
+  order = 20
+  // A composite draws three object channels per frame.
+  render_cost = 3
+  figures = new Listing { "whisker_contribution"; "whisker_reach"; "nort_time_course" }
+  sections = new Listing {
+    new Section {
+      id = "nort_protocol"
+      title = "NORT protocol"
+      order = 0
+      by_timepoint = true
+    }
+    new Section {
+      id = "oul_protocol"
+      title = "OUL protocol"
+      order = 0
+      by_timepoint = true
+    }
+  }
+  steps = new Listing {
+    new Step {
+      id = "oul_training"
+      label = "Training"
+      section = "oul_protocol"
+      order = 20
+      video = "qualia"
+      match = new Listing {
+        new Matcher {
+          recipe = "oul_training"
+        }
+      }
+    }
+    new Step {
+      id = "oul_update"
+      label = "Update"
+      section = "oul_protocol"
+      order = 25
+      video = "qualia"
+      match = new Listing {
+        new Matcher {
+          recipe = "oul_update"
+        }
+      }
+    }
+    new Step {
+      id = "oul_test"
+      label = "Test"
+      section = "oul_protocol"
+      order = 30
+      video = "qualia"
+      match = new Listing {
+        new Matcher {
+          recipe = "oul_test"
+        }
+      }
+    }
+    // An empty value means the field is unrecorded.
+    new Step {
+      id = "t1"
+      label = "T1 training"
+      section = "nort_protocol"
+      order = 20
+      video = "qualia"
+      match = new Listing {
+        new Matcher {
+          phase = "training"
+        }
+        new Matcher {
+          phase = ""
+          stage = "1"
+        }
+        new Matcher {
+          phase = ""
+          stage = ""
+          recipe = "nort_training"
+        }
+      }
+    }
+    new Step {
+      id = "t2"
+      label = "T2 test"
+      section = "nort_protocol"
+      order = 30
+      video = "qualia"
+      match = new Listing {
+        new Matcher {
+          phase = "test"
+        }
+        new Matcher {
+          phase = ""
+          stage = "2"
+        }
+        new Matcher {
+          phase = ""
+          stage = ""
+          recipe = "nort_novelty"
+        }
+      }
+    }
+  }
+  objects = new Objects {
+    slots = new Listing { "A"; "B" }
+    label_field = "object_{slot}_label"
+    placement_field = "object_{slot}_placement"
+    roles = new Listing { "familiar"; "novel"; "variable" }
+    perimeter_prefix = "object_"
+  }
+  features = new Features {
+    panels = new Listing { "object_discrimination" }
+    panel_exclude_labels = new Listing { "preference_summary" }
+    // NORT T1/T2 also export centre/periphery zone metrics (owner decision 2026-10-07).
+    previews = new Listing {
+      new Preview {
+        kind = "detection_fields"
+        title = "Detection fields"
+      }
+      new Preview {
+        kind = "center_periphery"
+        title = "Centre / periphery"
+      }
+    }
+    diagnostic_prefixes = new Listing { "body_proximity_"; "olfaction_"; "whisker_interaction_" }
+    folded = new Listing {
+      new Folded {
+        prefix = "proximity_diagnostic_"
+        reason = "folded: the same gate is a component cell of its scored row"
+      }
+      new Folded {
+        prefix = "gaze_field_"
+        reason = "folded: angle geometry; shown by the within-angle cell and the head-angle series"
+      }
+      new Folded {
+        prefix = "geometry_vectors_"
+        reason = "folded: angle geometry; shown by the within-angle cell and the head-angle series"
+      }
+      new Folded {
+        prefix = "recipe_"
+        reason = "folded: diagnostic channel comparison; channel final masks are in band 2"
+      }
+      new Folded {
+        prefix = "cumulative_observation_"
+        reason = "folded: diagnostic channel comparison; channel final masks are in band 2"
+      }
+      new Folded {
+        prefix = "multiobject_"
+        reason = "folded: diagnostic channel comparison; channel final masks are in band 2"
+      }
+    }
+  }
+  edge_cases = new Listing {
+    new EdgeCase {
+      label = "lowest total exploration"
+      lowest = "total_exploration_s"
+    }
+  }
+  // Whisker-fan parameter variants (`<analysis>__<variant>`): `whisker_head` (the
+  // head-scaled radius, owner decision 2026-11-09) is the principal when
+  // recorded, then the archived fixed-radius `whisker_age`, else the bare
+  // analysis; the others are compared in their own post-analysis contexts.
+  // Exactly one variant of a session is scored in any context. `whisker_age`
+  // keeps its registered name and its fixed assumed 11.7 mm fan radius.
+  contexts = new Contexts {
+    principal = new Listing { "whisker_head"; "whisker_age" }
+    rules = new Listing {
+      new ContextRule {
+        pattern = "whisker_head"
+        label = "Whiskers (head-scaled fan)"
+        rank = 0
+      }
+      new ContextRule {
+        pattern = "whisker_age"
+        label = "Whiskers (11.7 mm fan)"
+        rank = 0
+      }
+      new ContextRule {
+        pattern = "whisker11_7mm"
+        label = "Whiskers (11.7 mm fan)"
+      }
+      new ContextRule {
+        pattern = "whisker{n}mm"
+        label = "Whiskers {n} mm"
+      }
+      new ContextRule {
+        pattern = "nose_only"
+        label = "Nose only"
+        rank = 2
+        comparison = true
+      }
+    }
+  }
+  prose = new Prose {
+    contexts_note = "One figure per whisker-reach context (head-scaled fan, 11.7 mm, 20 mm, 30 mm); the nose-only comparator is a reference."
+  }
+  post_analysis = new PostAnalysis {
+    assay = "nort"
+  }
+  endpoints = new Listing {
+    new Endpoint {
+      name = "DI"
+      label = "DI"
+      family = "primary"
+      model = "gaussian_ols"
+      criteria = true
+      article_tier = 1
+      review_tier = 1
+      figures = new Listing { "pre_post_trajectories" }
+      detail = "indices.discrimination_index"
+      step = "t2"
+    }
+    // Secondary post-analysis outputs: no model, not review criteria.
+    new Endpoint {
+      name = "RI"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "LR"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "object_bias"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "side_bias"
+      family = "secondary"
+    }
+  }
+  blocks = new Listing {
+    new BlockRule {
+      id = "context_card"
+    }
+    new BlockRule {
+      id = "protocol_timeline"
+    }
+    new BlockRule {
+      id = "endpoint_table"
+      requires = new Listing { "metrics" }
+    }
+    new BlockRule {
+      id = "figure_gallery"
+    }
+    new BlockRule {
+      id = "animal_step_grid"
+    }
+    new BlockRule {
+      id = "video_embed"
+      requires = new Listing { "video" }
+    }
+    new BlockRule {
+      id = "object_role_legend"
+      requires = new Listing { "objects" }
+    }
+    new BlockRule {
+      id = "qc_flags"
+      requires = new Listing { "metrics" }
+    }
+  }
+}
+
+analysis = new Analysis {
+  task_type = "object_recognition"
+  task_params = new Dynamic {}
+}

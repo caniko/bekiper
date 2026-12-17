@@ -1,0 +1,17 @@
+[package]
+name = "bekiper-core"
+description = "Core types, traits, and configuration for bekiper"
+version.workspace = true
+edition.workspace = true
+license = "EUPL-1.2"
+authors.workspace = true
+
+[dependencies]
+bekiper-design.workspace = true
+polars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+tracing.workspace = true

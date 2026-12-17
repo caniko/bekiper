@@ -1,0 +1,8 @@
+[book]
+title = "bekiper-methods guide"
+authors = ["Can H. Tartanoglu"]
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/caniko/bekiper"

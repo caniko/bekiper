@@ -1,0 +1,223 @@
+// Experiment descriptor schema.
+//
+// A built-in experiment amends this module and fills `descriptor`, plus
+// `analysis` when a native task kernel scores the recording. The evaluated
+// module is `{ schema_version, descriptor, analysis }`; `descriptor` keeps the
+// serialized shape of `bekiper_core::experiment::ExperimentDescriptor` and every
+// property name is snake_case.
+//
+// Use `new Listing {}` and listing bodies for `Vec` fields; `List(...)` is not a
+// `Listing` in Pkl. `Dynamic` and `Mapping` appear only where the Rust struct
+// itself takes a map.
+
+/// Canonical task-type kernel scored natively by the analysis pipeline.
+typealias TaskKernel =
+  "object_recognition" | "y_maze" | "open_field" | "cheeseboard"
+
+/// Presentation archetype: which family of blocks and visuals an experiment uses.
+typealias Archetype =
+  "object_exploration" | "zone_occupancy" | "choice_sequence" | "goal_search" | "generic"
+
+/// What the inspection video of a step shows.
+typealias VideoKind = "scored" | "qualia"
+
+/// Data a block needs before it is shown.
+typealias Capability =
+  "objects" | "zones" | "arms" | "video" | "contexts" | "metrics" | "timepoints"
+
+/// Stage-specific object-recognition protocol.
+typealias ObjectRecognitionProtocol =
+  "nort_training" | "nort_novelty" | "oul_training" | "oul_update" | "oul_test"
+
+/// All set fields must equal the trial's value; an empty value means unrecorded.
+class Matcher {
+  recipe: String? = null
+  phase: String? = null
+  stage: String? = null
+  timepoint: String? = null
+  phase_part: String? = null
+}
+
+/// A group of steps shown together on the animal page.
+class Section {
+  id: String
+  title: String
+  order: Int
+  /// One section per timepoint (`Pre-treatment: <title>`).
+  by_timepoint: Boolean = false
+}
+
+class Step {
+  id: String
+  label: String
+  /// Section id, possibly owned by another descriptor.
+  section: String
+  /// Order within a section and timepoint.
+  order: Int
+  video: VideoKind = "scored"
+  /// The step applies only when the corpus also has this experiment id.
+  requires_experiment: String? = null
+  /// Session-label suffix; `{field}` is a matcher field, dropped when unrecorded.
+  suffix: String? = null
+  /// Alternatives; empty matches every trial. Steps are tried in file order.
+  match: Listing<Matcher> = new Listing {}
+}
+
+class ContextRule {
+  pattern: String
+  label: String? = null
+  rank: Int? = null
+  comparison: Boolean? = null
+}
+
+class Contexts {
+  /// Principal variants; the first non-comparison context when none is present.
+  principal: Listing<String> = new Listing {}
+  /// Post-analysis cohort context that carries the experiments without contexts.
+  principal_cohort: String? = null
+  rules: Listing<ContextRule> = new Listing {}
+}
+
+class Objects {
+  /// Metrics object slots (`A`, `B`).
+  slots: Listing<String> = new Listing {}
+  /// Metrics field of a slot's role, `{slot}` replaced.
+  label_field: String? = null
+  /// Metrics field of a slot's placement, `{slot}` replaced.
+  placement_field: String? = null
+  /// Perimeter labels that are objects or goals.
+  roles: Listing<String> = new Listing {}
+  /// Perimeter labels with this prefix are objects too (`object_1`).
+  perimeter_prefix: String? = null
+}
+
+/// Parameters-page preview figure.
+class Preview {
+  kind: String
+  title: String
+}
+
+/// Feature label prefix folded into another composite row, with the reason.
+class Folded {
+  prefix: String
+  reason: String
+}
+
+class Features {
+  /// Feature kinds drawn as composite overview panels.
+  panels: Listing<String> = new Listing {}
+  /// Feature labels never drawn as overview panels.
+  panel_exclude_labels: Listing<String> = new Listing {}
+  previews: Listing<Preview> = new Listing {}
+  /// Heuristic name prefixes drawn as diagnostic channels (not scoring inputs).
+  diagnostic_prefixes: Listing<String> = new Listing {}
+  folded: Listing<Folded> = new Listing {}
+}
+
+/// Extra preview pick: the recordings with the lowest recorded value.
+class EdgeCase {
+  label: String
+  lowest: String
+}
+
+class PostAnalysis {
+  /// Post-analysis assay id; also the `figures/<assay>/` export folder.
+  assay: String
+}
+
+class Endpoint {
+  name: String
+  /// Short display label (`DI`, `SA%`).
+  label: String? = null
+  /// Post-analysis family: `primary`, `secondary` or `score`.
+  family: String? = null
+  /// Default model family; the endpoint is a registered model `<assay>.<name>`.
+  model: String? = null
+  /// In the default review criteria list.
+  criteria: Boolean = false
+  /// Standard group-plot tier in the article (1 essential, 2 supporting,
+  /// 3 detailed); unset is supporting.
+  article_tier: Int? = null
+  /// Standard group-plot tier in the reviewer package; unset is supporting.
+  review_tier: Int? = null
+  /// Exploratory figure ids that plot this endpoint.
+  figures: Listing<String> = new Listing {}
+  /// Dotted path in `result.toml` `detailed`.
+  detail: String? = null
+  /// Restricts per-trial values to one step id.
+  step: String? = null
+}
+
+class BlockRule {
+  /// Contract block id.
+  id: String
+  requires: Listing<Capability> = new Listing {}
+}
+
+/// Reading-guide fragments.
+class Prose {
+  /// Reading-guide sentence on the assay page's contexts.
+  assay_page: String? = null
+  /// Reading-guide sentence on multi-variant composites.
+  composite: String? = null
+  /// What the contexts vary (`arm-entry threshold`).
+  threshold: String? = null
+  /// Assay-page note of an experiment with contexts.
+  contexts_note: String? = null
+}
+
+/// How one task type is presented: protocol steps, threshold contexts, objects,
+/// endpoints and presentation blocks.
+class Descriptor {
+  id: String
+  /// Assay key used by metrics rows, post-analysis, `[review.primary_endpoints]`
+  /// and package paths (`oft`, `nort`, `ymaze`).
+  key: String
+  /// Canonical task-type string; empty for `generic`.
+  task_type: String
+  aliases: Listing<String> = new Listing {}
+  display_name: String
+  short_name: String
+  archetype: Archetype
+  /// Order across experiments (assay pages, navigation).
+  order: Int
+  /// Composite render cost per trial, relative to a single-channel trial.
+  render_cost: Int = 1
+  /// Experiment-level exploratory figure ids.
+  figures: Listing<String> = new Listing {}
+  sections: Listing<Section> = new Listing {}
+  steps: Listing<Step> = new Listing {}
+  contexts: Contexts? = null
+  objects: Objects? = null
+  features: Features = new Features {}
+  edge_cases: Listing<EdgeCase> = new Listing {}
+  post_analysis: PostAnalysis? = null
+  endpoints: Listing<Endpoint> = new Listing {}
+  blocks: Listing<BlockRule> = new Listing {}
+  prose: Prose = new Prose {}
+}
+
+/// One independent parameter context of an experiment. The native config
+/// adapter translates these to its existing flattened variant tables.
+class Variant {
+  name: String
+  /// The native task schema validates parameter names and value types.
+  task_params: Dynamic = new Dynamic {}
+}
+
+/// Native post-analysis work of an experiment; absent for `generic`.
+class Analysis {
+  /// Task kernel that scores the recording.
+  task_type: TaskKernel
+  /// Native task parameters. Omitted keys keep canonical algorithm defaults;
+  /// the native schema rejects unknown keys rather than silently dropping them.
+  task_params: Dynamic = new Dynamic {}
+  /// Recorded NORT/OUL stage, when the analysis needs one.
+  object_recognition_protocol: ObjectRecognitionProtocol? = null
+  /// Independent parameter contexts; empty for a single scoring context.
+  variants: Listing<Variant> = new Listing {}
+}
+
+schema_version: Int = 1
+descriptor: Descriptor
+analysis: Analysis? = null

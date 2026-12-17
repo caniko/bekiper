@@ -1,0 +1,155 @@
+amends "Experiment.pkl"
+
+// Open field test. In a project that also records object recognition, the open
+// field session is the NORT habituation step and joins its protocol section.
+descriptor {
+  id = "open_field"
+  key = "oft"
+  task_type = "open_field"
+  aliases = new Listing { "open_field_test"; "oft" }
+  display_name = "Open field (NORT habituation)"
+  short_name = "OFT"
+  archetype = "zone_occupancy"
+  order = 10
+  sections = new Listing {
+    new Section {
+      id = "open_field"
+      title = "Open field"
+      order = 0
+      by_timepoint = true
+    }
+  }
+  steps = new Listing {
+    new Step {
+      id = "habituation"
+      label = "Habituation (OFT)"
+      section = "nort_protocol"
+      order = 10
+      requires_experiment = "object_recognition"
+      // The OFT `phase` is the metadata batch letter, not a protocol phase.
+      suffix = "batch {phase}"
+    }
+    new Step {
+      id = "open_field"
+      label = "Open field"
+      section = "open_field"
+      order = 10
+      suffix = "batch {phase}"
+    }
+  }
+  features = new Features {
+    panels = new Listing { "center_periphery" }
+    previews = new Listing {
+      new Preview {
+        kind = "center_periphery"
+        title = "Centre / periphery"
+      }
+    }
+  }
+  // OFT has no parameter variants: its principal is the bare analysis. Declared
+  // so a variant (`<analysis>__<variant>`) can be added without a schema change.
+  contexts = new Contexts {}
+  post_analysis = new PostAnalysis {
+    assay = "oft"
+  }
+  endpoints = new Listing {
+    new Endpoint {
+      name = "total_distance_m"
+      family = "primary"
+      model = "gaussian_ols"
+      criteria = true
+      article_tier = 1
+      review_tier = 1
+    }
+    new Endpoint {
+      name = "mean_speed_m_per_s"
+      family = "primary"
+      model = "gaussian_ols"
+      criteria = true
+    }
+    new Endpoint {
+      name = "center_time_s"
+      family = "primary"
+      model = "gaussian_ols"
+      criteria = true
+    }
+    new Endpoint {
+      name = "center_time_pct"
+      label = "centre time %"
+      family = "primary"
+      model = "gaussian_ols"
+      criteria = true
+      article_tier = 1
+      review_tier = 1
+      figures = new Listing { "pre_post_trajectories" }
+      detail = "center_time_pct"
+    }
+    new Endpoint {
+      name = "center_entries"
+      family = "primary"
+      model = "gaussian_ols"
+      criteria = true
+    }
+    new Endpoint {
+      name = "latency_to_first_center_entry_s"
+      family = "primary"
+      model = "gaussian_ols"
+      criteria = true
+    }
+    new Endpoint {
+      name = "periphery_time_pct"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "freezing_s"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "grooming_s"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "rearing_s"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "immobility_s"
+      family = "secondary"
+    }
+    new Endpoint {
+      name = "fecal_boli_count"
+      family = "secondary"
+    }
+  }
+  blocks = new Listing {
+    new BlockRule {
+      id = "context_card"
+    }
+    new BlockRule {
+      id = "protocol_timeline"
+    }
+    new BlockRule {
+      id = "endpoint_table"
+      requires = new Listing { "metrics" }
+    }
+    new BlockRule {
+      id = "figure_gallery"
+    }
+    new BlockRule {
+      id = "animal_step_grid"
+    }
+    new BlockRule {
+      id = "video_embed"
+      requires = new Listing { "video" }
+    }
+    new BlockRule {
+      id = "qc_flags"
+      requires = new Listing { "metrics" }
+    }
+  }
+}
+
+analysis = new Analysis {
+  task_type = "open_field"
+  task_params = new Dynamic {}
+}
